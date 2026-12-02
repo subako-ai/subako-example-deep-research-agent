@@ -1,90 +1,90 @@
 # Subako Terraform Example: Deep Research + PDF Report Agent
 
-Web検索で調べ、出典付きのPDFレポートにまとめて返す [Subako](https://subako.ai) のエージェントを、[Subako の Terraform Provider](https://github.com/subako-ai/terraform-provider-subako) で定義する例です。
+A [Subako](https://subako.ai) agent that researches a topic on the web and returns a PDF report with citations, defined with the [Subako Terraform Provider](https://github.com/subako-ai/terraform-provider-subako).
 
-- 解説記事: [Agent as Code – Terraform で管理する Subako のエージェント](https://zenn.dev/kikuvi/articles/subako-agent-as-infrastructure)
-- 同じエージェントをコンソールで作る記事: [15分でわかるSubako概要](https://zenn.dev/kikuvi/articles/subako-quickstart-with-console)
+- Walkthrough (Japanese): [Agent as Code – Terraform で管理する Subako のエージェント](https://zenn.dev/kikuvi/articles/subako-agent-as-infrastructure)
+- Building the same agent in the console (Japanese): [15分でわかるSubako概要](https://zenn.dev/kikuvi/articles/subako-quickstart-with-console)
 
-## 何ができるか
+## What's inside
 
-| Resource | 内容 |
+| Resource | What it is |
 | --- | --- |
-| `subako_skill.deep_research` | 調査の手順書([`skills/deep-research/SKILL.md`](skills/deep-research/SKILL.md)) |
-| `subako_function.web` | URLを開いて本文をMarkdownで返す Function ([ソース](https://github.com/subako-ai/subako-function-examples/tree/main/typescript/web)) |
-| `subako_function.typst` | MarkdownからPDFを作る Function ([ソース](https://github.com/subako-ai/subako-function-examples/tree/main/rust/typst)) |
-| `subako_agent.deep_research` | Sparrow + Exa の MCP サーバー + 上の Skill と Function、人への質問、添付ファイル |
-| `subako_vault.exa` (任意) | Exa の API キーを入れる Vault |
+| `subako_skill.deep_research` | The research procedure ([`skills/deep-research/SKILL.md`](skills/deep-research/SKILL.md)) |
+| `subako_function.web` | A Function that opens a URL and returns the page as Markdown ([source](https://github.com/subako-ai/subako-function-examples/tree/main/typescript/web)) |
+| `subako_function.typst` | A Function that renders Markdown to PDF ([source](https://github.com/subako-ai/subako-function-examples/tree/main/rust/typst)) |
+| `subako_agent.deep_research` | Sparrow + the Exa MCP server + the Skill and Functions above, with ask-user forms and attachments |
+| `subako_vault.exa` (optional) | A Vault holding your Exa API key |
 
-## 必要なもの
+## Requirements
 
-- Terraform 1.11 以上
+- Terraform 1.11 or later
 - [Subako CLI](https://github.com/subako-ai/subako-cli)
 
-## 使い方
+## Usage
 
-`functions/` には、[subako-function-examples](https://github.com/subako-ai/subako-function-examples) の `web`(`typescript/web`)と `typst`(`rust/typst`)をビルドしたパッケージを、展開した状態で置いています。
+`functions/` holds the built `web` (`typescript/web`) and `typst` (`rust/typst`) packages from [subako-function-examples](https://github.com/subako-ai/subako-function-examples), already unpacked.
 
 ```sh
-# 1. Subako にログインし、反映先の Workspace を選ぶ
-subako login --org <Organizationのハンドル> --server https://api.jp.cloud.subako.ai
-subako workspace use <Workspace名>
+# 1. Sign in to Subako and pick the Workspace to deploy to
+subako login --org <organization handle> --server https://api.jp.cloud.subako.ai
+subako workspace use <workspace name>
 
-# 2. 反映する
+# 2. Deploy
 terraform init
 terraform apply
 ```
 
-apply が終わると、Workspace に Agent「Deep Research」が公開されます。コンソールの「Session」→「新しいSession」で Agent に `Deep Research` を選び、たとえば次のように頼んでみてください。
+When the apply finishes, the Agent "Deep Research" is published in the Workspace. Start a new Session in the console with the `Deep Research` Agent and ask, for example:
 
 ```
-MCP(Model Context Protocol)の最近の動向を調べて、レポートにまとめてください。
+Research recent developments in MCP (Model Context Protocol) and summarize them in a report.
 ```
 
-エージェントがフォームで調査の範囲を確認し、検索とページの読み込みを繰り返したあと、PDFを添付して返します。
+The agent confirms the scope of the research with a form, searches and reads pages, and replies with a PDF attached.
 
-### Workspace を選ぶ
+### Choosing the Workspace
 
-Provider は、Subako CLI の認証情報と、`subako workspace use` で選んだ Workspace を使います。CLI の選択を変えずに別の Workspace に反映するには、`SUBAKO_WORKSPACE` 環境変数で指定します。
+The provider uses the Subako CLI's credentials and the Workspace selected with `subako workspace use`. To deploy to another Workspace without changing the CLI's selection, set `SUBAKO_WORKSPACE`:
 
 ```sh
-SUBAKO_WORKSPACE=<Workspace ID> terraform apply
+SUBAKO_WORKSPACE=<workspace ID> terraform apply
 ```
 
-CI などでは、CLI のログインの代わりに API キーを `SUBAKO_TOKEN` で渡します。API キーは自身の Workspace に紐づいています。
+In CI, pass an API key in `SUBAKO_TOKEN` instead of signing in with the CLI. An API key belongs to its own Workspace.
 
-### US リージョンで使う
+### Using the US region
 
-`main.tf` の `model_provider_id` は、日本リージョンで Subako が提供している Model Provider「Subako」の ID です。US リージョンで使う場合は、`subako login` の `--server` を省略し(既定が US リージョンです)、コンソールの Model Provider ページのメニューにある「Model Provider ID をコピー」か、`subako model-provider list` で ID を確認して、置き換えてください。
+`model_provider_id` in `main.tf` is the ID of the "Subako" Model Provider in the Japan region. To use the US region, leave out `--server` in `subako login` (the US region is the default), then look up the ID with "Copy Model Provider ID" in the menu on the console's Model Providers page, or with `subako model-provider list`, and replace it.
 
-### Agent の名前を変える
+### Renaming the Agent
 
-コンソールで作った `Deep Research` と同じ Workspace で試す場合は、名前を変えておくと区別しやすくなります。
+If you try this in the same Workspace as a `Deep Research` Agent you built in the console, give this one another name to tell them apart:
 
 ```sh
 terraform apply -var 'agent_name=Deep Research (Terraform)'
 ```
 
-### Exa の API キーを使う (任意)
+### Using an Exa API key (optional)
 
-Exa の MCP サーバーは API キーなしでも使えますが、無料枠には制限があります。API キーを Vault に入れるには、次のようにします。
+The Exa MCP server works without an API key, but the free tier is rate limited. To put your API key in a Vault:
 
 ```sh
 export TF_VAR_use_exa_api_key=true
-export TF_VAR_exa_api_key=<ExaのAPIキー>
+export TF_VAR_exa_api_key=<your Exa API key>
 terraform apply
 ```
 
-キーは write-only の引数で送られるので、state ファイルには残りません。そのため、Vault を作ったあとは plan や apply のたびに `TF_VAR_exa_api_key` を渡してください。キーを入れ替えるときは、[`vault.tf`](vault.tf) の `secrets_wo_version` を1つ上げます。
+The key is sent through a write-only argument, so it never lands in the state file. That also means you must pass `TF_VAR_exa_api_key` on every plan and apply once the Vault exists. To rotate the key, bump `secrets_wo_version` in [`vault.tf`](vault.tf) by one.
 
-Session を開始するときに、Vault に `exa` を指定すると、キーが使われます。
+Select the `exa` Vault when you start a Session to use the key.
 
-## 片付け
+## Cleaning up
 
 ```sh
 terraform destroy
 ```
 
-Agent とそのバージョン、Skill、Function、Vault が削除されます。Agent を削除すると、その Agent の Session も削除されます。
+This deletes the Agent and its versions, the Skill, the Functions, and the Vault. Deleting the Agent also deletes its Sessions.
 
 ## License
 
