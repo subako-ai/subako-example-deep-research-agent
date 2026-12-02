@@ -2,7 +2,7 @@
 
 Web検索で調べ、出典付きのPDFレポートにまとめて返す [Subako](https://subako.ai) のエージェントを、[Subako の Terraform Provider](https://github.com/subako-ai/terraform-provider-subako) で定義する例です。
 
-- 解説記事: [エージェントの定義はインフラだ – Subako を Terraform で管理する](https://zenn.dev/kikuvi/articles/subako-agent-as-infrastructure)
+- 解説記事: [Agent as Code – Terraform で管理する Subako のエージェント](https://zenn.dev/kikuvi/articles/subako-agent-as-infrastructure)
 - 同じエージェントをコンソールで作る記事: [15分でわかるSubako概要](https://zenn.dev/kikuvi/articles/subako-quickstart-with-console)
 
 ## 何ができるか
