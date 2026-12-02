@@ -1,0 +1,85 @@
+# Deep Research + PDF レポートエージェントを Terraform で
+
+Web検索で調べ、出典付きのPDFレポートにまとめて返す [Subako](https://subako.ai) のエージェントを、[Subako の Terraform Provider](https://github.com/subako-ai/terraform-provider-subako) で定義する例です。
+
+- 解説記事: [エージェントの定義はインフラだ – Subako を Terraform で管理する](https://zenn.dev/kikuvi/articles/subako-agent-as-infrastructure)
+- 同じエージェントをコンソールで作る記事: [15分でわかるSubako概要](https://zenn.dev/kikuvi/articles/subako-quickstart-with-console)
+
+## 何ができるか
+
+| Resource | 内容 |
+| --- | --- |
+| `subako_skill.deep_research` | 調査の手順書([`skills/deep-research/SKILL.md`](skills/deep-research/SKILL.md)) |
+| `subako_function.web` | URLを開いて本文をMarkdownで返す Function ([ソース](https://github.com/subako-ai/subako-function-examples/tree/main/typescript/web)) |
+| `subako_function.typst` | MarkdownからPDFを作る Function ([ソース](https://github.com/subako-ai/subako-function-examples/tree/main/rust/typst)) |
+| `subako_agent.deep_research` | Sparrow + Exa の MCP サーバー + 上の Skill と Function、人への質問、添付ファイル |
+| `subako_vault.exa` (任意) | Exa の API キーを入れる Vault |
+
+## 必要なもの
+
+- Terraform 1.11 以上
+- [Subako CLI](https://github.com/subako-ai/subako-cli)
+- `curl` と `tar`
+
+## 使い方
+
+```sh
+# 1. Subako にログインし、反映先の Workspace を選ぶ
+subako login --org <Organizationのハンドル>
+subako workspace use <Workspace名>
+
+# 2. ビルド済みの Function のパッケージを functions/ に展開する
+./scripts/fetch-functions.sh
+
+# 3. 反映する
+terraform init
+terraform apply
+```
+
+apply が終わると、Workspace に Agent「Deep Research」が公開されます。コンソールの「Session」→「新しいSession」で Agent に `Deep Research` を選び、たとえば次のように頼んでみてください。
+
+```
+MCP(Model Context Protocol)の最近の動向を調べて、レポートにまとめてください。
+```
+
+エージェントがフォームで調査の範囲を確認し、検索とページの読み込みを繰り返したあと、PDFを添付して返します。
+
+### Workspace を選ぶ
+
+Provider は、Subako CLI の認証情報と、`subako workspace use` で選んだ Workspace を使います。CLI の選択を変えずに別の Workspace に反映するには、`SUBAKO_WORKSPACE` 環境変数で指定します。
+
+```sh
+SUBAKO_WORKSPACE=<Workspace ID> terraform apply
+```
+
+CI などでは、CLI のログインの代わりに API キーを `SUBAKO_TOKEN` で渡します。API キーは自身の Workspace に紐づいています。
+
+### Agent の名前を変える
+
+コンソールで作った `Deep Research` と同じ Workspace で試す場合は、名前を変えておくと区別しやすくなります。
+
+```sh
+terraform apply -var 'agent_name=Deep Research (Terraform)'
+```
+
+### Exa の API キーを使う (任意)
+
+Exa の MCP サーバーは API キーなしでも使えますが、無料枠には制限があります。API キーを Vault に入れるには、次のようにします。
+
+```sh
+export TF_VAR_use_exa_api_key=true
+export TF_VAR_exa_api_key=<ExaのAPIキー>
+terraform apply
+```
+
+キーは write-only の引数で送られるので、state ファイルには残りません。そのため、Vault を作ったあとは plan や apply のたびに `TF_VAR_exa_api_key` を渡してください。キーを入れ替えるときは、[`vault.tf`](vault.tf) の `secrets_wo_version` を1つ上げます。
+
+Session を開始するときに、Vault に `exa` を指定すると、キーが使われます。
+
+## 片付け
+
+```sh
+terraform destroy
+```
+
+Agent とそのバージョン、Skill、Function、Vault が削除されます。Agent を削除すると、その Agent の Session も削除されます。
