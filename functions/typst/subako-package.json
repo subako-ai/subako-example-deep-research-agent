@@ -1,0 +1,5 @@
+{
+  "abi": 1,
+  "name": "typst",
+  "description": "Typesets Typst or Markdown into PDF on the Volume, with a Subako template."
+}

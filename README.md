@@ -19,19 +19,17 @@ Web検索で調べ、出典付きのPDFレポートにまとめて返す [Subako
 
 - Terraform 1.11 以上
 - [Subako CLI](https://github.com/subako-ai/subako-cli)
-- `curl` と `tar`
 
 ## 使い方
 
+`functions/` には、[subako-function-examples](https://github.com/subako-ai/subako-function-examples) の `web`(`typescript/web`)と `typst`(`rust/typst`)をビルドしたパッケージを、展開した状態で置いています。
+
 ```sh
 # 1. Subako にログインし、反映先の Workspace を選ぶ
-subako login --org <Organizationのハンドル>
+subako login --org <Organizationのハンドル> --server https://api.jp.cloud.subako.ai
 subako workspace use <Workspace名>
 
-# 2. ビルド済みの Function のパッケージを functions/ に展開する
-./scripts/fetch-functions.sh
-
-# 3. 反映する
+# 2. 反映する
 terraform init
 terraform apply
 ```
@@ -56,7 +54,7 @@ CI などでは、CLI のログインの代わりに API キーを `SUBAKO_TOKEN
 
 ### US リージョンで使う
 
-`main.tf` の `model_provider_id` は、日本リージョンで Subako が提供している Model Provider「Subako」の ID です。US リージョンで使う場合は、コンソールの Model Provider ページのメニューにある「Model Provider ID をコピー」か、`subako model-provider list` で ID を確認して、置き換えてください。
+`main.tf` の `model_provider_id` は、日本リージョンで Subako が提供している Model Provider「Subako」の ID です。US リージョンで使う場合は、`subako login` の `--server` を省略し(既定が US リージョンです)、コンソールの Model Provider ページのメニューにある「Model Provider ID をコピー」か、`subako model-provider list` で ID を確認して、置き換えてください。
 
 ### Agent の名前を変える
 
@@ -91,3 +89,17 @@ Agent とそのバージョン、Skill、Function、Vault が削除されます�
 ## License
 
 Licensed under either of [Apache License, Version 2.0](LICENSE-APACHE) or [MIT license](LICENSE-MIT) at your option.
+
+### Third-party components
+
+`functions/typst/` bundles the following third-party assets under their own licenses:
+
+| Component | License |
+| --- | --- |
+| Inter (`assets/fonts/Inter-*.ttf`) | [SIL Open Font License 1.1](third_party/fonts/Inter-OFL.txt) |
+| IBM Plex Mono (`assets/fonts/IBMPlexMono-*.ttf`) | [SIL Open Font License 1.1](third_party/fonts/IBMPlexMono-OFL.txt) |
+| Noto Sans JP (`assets/fonts/NotoSansJP-*.otf`) | [SIL Open Font License 1.1](third_party/fonts/NotoSansJP-OFL.txt) |
+| Playfair Display (`assets/fonts/PlayfairDisplay-*.ttf`) | [SIL Open Font License 1.1](third_party/fonts/PlayfairDisplay-OFL.txt) |
+| cmarker (`assets/packages/preview/cmarker/`) | [MIT](functions/typst/assets/packages/preview/cmarker/0.1.10/LICENSE) |
+
+The license texts live outside `functions/typst/` so that the package published to Subako stays unchanged.
