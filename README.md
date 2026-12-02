@@ -1,4 +1,4 @@
-# Deep Research + PDF レポートエージェントを Terraform で
+# Subako Terraform Example: Deep Research + PDF Report Agent
 
 Web検索で調べ、出典付きのPDFレポートにまとめて返す [Subako](https://subako.ai) のエージェントを、[Subako の Terraform Provider](https://github.com/subako-ai/terraform-provider-subako) で定義する例です。
 
