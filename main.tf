@@ -30,8 +30,9 @@ resource "subako_function" "typst" {
 }
 
 resource "subako_agent" "deep_research" {
+  # 名前、モデルと指示
   name              = var.agent_name
-  model_provider_id = "01a17bc6-1f73-7460-92fd-dc9b270f1e4e" # Subako (JP region)
+  model_provider_id = "01a17bc6-1f73-7460-92fd-dc9b270f1e4e" # Subako (日本リージョン)
   system_prompt     = "あなたはリサーチアシスタントです。調査やレポートを頼まれたら、まず deep-research スキルを読み、その手順に従ってください。"
 
   model = {
@@ -43,34 +44,38 @@ resource "subako_agent" "deep_research" {
     }
   }
 
+  # MCPサーバー
   mcp_servers = [{
     name           = "exa"
     url            = "https://mcp.exa.ai/mcp"
     default_policy = "allow"
   }]
 
+  # Skill
   skills = [{
     name     = "deep-research"
     skill_id = subako_skill.deep_research.id
   }]
 
+  # Function
   functions = [
     {
       name           = "web"
       source         = { workspace = { function_id = subako_function.web.id } }
       default_policy = "allow"
       timeout_secs   = 120
-      network        = { unrestricted = {} }
+      network        = { unrestricted = {} } # すべての公開Host
     },
     {
       name           = "typst"
       source         = { workspace = { function_id = subako_function.typst.id } }
       default_policy = "allow"
       timeout_secs   = 120
-      network        = { none = {} }
+      network        = { none = {} } # ネットワークなし
     },
   ]
 
+  # 添付ファイルと、人への質問
   attachments = "enabled"
 
   builtin = {
