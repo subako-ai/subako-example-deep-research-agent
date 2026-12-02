@@ -83,3 +83,7 @@ terraform destroy
 ```
 
 Agent とそのバージョン、Skill、Function、Vault が削除されます。Agent を削除すると、その Agent の Session も削除されます。
+
+## License
+
+Licensed under either of [Apache License, Version 2.0](LICENSE-APACHE) or [MIT license](LICENSE-MIT) at your option.
