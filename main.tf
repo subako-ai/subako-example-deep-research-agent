@@ -15,14 +15,6 @@ terraform {
 # SUBAKO_TOKEN to use an API key instead, as in CI.
 provider "subako" {}
 
-# The model provider Subako runs, and Sparrow in it.
-data "subako_model_providers" "all" {}
-
-locals {
-  subako_provider = one([for p in data.subako_model_providers.all.providers : p if p.type == "platform"])
-  sparrow         = one([for m in local.subako_provider.models : m.model if m.display_name == "Sparrow"])
-}
-
 resource "subako_skill" "deep_research" {
   source_dir = "${path.module}/skills/deep-research"
 }
@@ -39,12 +31,12 @@ resource "subako_function" "typst" {
 
 resource "subako_agent" "deep_research" {
   name              = var.agent_name
-  model_provider_id = local.subako_provider.id
+  model_provider_id = "01a17bc6-1f73-7460-92fd-dc9b270f1e4e" # Subako (JP region)
   system_prompt     = "あなたはリサーチアシスタントです。調査やレポートを頼まれたら、まず deep-research スキルを読み、その手順に従ってください。"
 
   model = {
     openai_responses = {
-      name             = local.sparrow
+      name             = "sparrow"
       max_tokens       = 64000
       context_window   = 400000
       reasoning_effort = "high"

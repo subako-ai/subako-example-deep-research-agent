@@ -54,6 +54,10 @@ SUBAKO_WORKSPACE=<Workspace ID> terraform apply
 
 CI などでは、CLI のログインの代わりに API キーを `SUBAKO_TOKEN` で渡します。API キーは自身の Workspace に紐づいています。
 
+### US リージョンで使う
+
+`main.tf` の `model_provider_id` は、日本リージョンで Subako が提供している Model Provider「Subako」の ID です。US リージョンで使う場合は、コンソールの Model Provider ページのメニューにある「Model Provider ID をコピー」か、`subako model-provider list` で ID を確認して、置き換えてください。
+
 ### Agent の名前を変える
 
 コンソールで作った `Deep Research` と同じ Workspace で試す場合は、名前を変えておくと区別しやすくなります。
